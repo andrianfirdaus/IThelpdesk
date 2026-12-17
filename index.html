@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Helpdesk — Sistem Tiket Support</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #0F172A;
+      --bg-panel: #1E293B;
+      --bg-card: #162032;
+      --bg-input: #0B1220;
+      --border: #334155;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --accent: #38BDF8;
+      --accent-hover: #0284C7;
+      --open: #F59E0B;
+      --progress: #38BDF8;
+      --resolved: #22C55E;
+      --critical: #EF4444;
+      --high: #F97316;
+      --medium: #EAB308;
+      --low: #64748B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Topbar */
+    .topbar {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38BDF8, #2563EB);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #FFFFFF;
+      font-size: 1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #082F49;
+      padding: 10px 16px;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background-color: #7DD3FC;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 8px 12px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger:hover {
+      background-color: rgba(239, 68, 68, 0.28);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1280px;
+      margin: 24px auto 48px;
+      padding: 0 24px;
+    }
+
+    /* Stats Grid */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+    }
+
+    /* Toolbar Filter */
+    .toolbar {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .toolbar input {
+      flex: 1 1 240px;
+    }
+
+    .toolbar input:focus,
+    .toolbar select:focus,
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Ticket List */
+    .ticket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ticket-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .ticket-card:hover {
+      border-color: #64748B;
+    }
+
+    .ticket-card.active {
+      border-color: var(--accent);
+      background-color: var(--bg-card);
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ticket-id {
+      font-family: monospace;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .status-open {
+      background-color: rgba(245, 158, 11, 0.16);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .status-in-progress {
+      background-color: rgba(56, 189, 248, 0.16);
+      color: #7DD3FC;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .status-resolved {
+      background-color: rgba(34, 197, 94, 0.16);
+      color: #86EFAC;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .prio-critical {
+      background-color: rgba(239, 68, 68, 0.18);
+      color: #FCA5A5;
+    }
+
+    .prio-high {
+      background-color: rgba(249, 115, 22, 0.18);
+      color: #FDBA74;
+    }
+
+    .prio-medium {
+      background-color: rgba(234, 179, 8, 0.16);
+      color: #FDE047;
+    }
+
+    .prio-low {
+      background-color: rgba(100, 116, 139, 0.22);
+      color: #CBD5E1;
+    }
+
+    .ticket-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .ticket-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Detail Drawer / Panel */
+    .detail-panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      position: sticky;
+      top: 84px;
+    }
+
+    .detail-empty {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .detail-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+
+    .detail-desc {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.88rem;
+      color: #E2E8F0;
+      margin-bottom: 14px;
+      white-space: pre-line;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .control-row label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .control-row select {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    .notes-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .note-item {
+      background-color: var(--bg-input);
+      border-left: 3px solid var(--accent);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+
+    .note-time {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .note-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .note-form input {
+      flex: 1;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .detail-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Modal Buat Tiket */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      padding: 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.3rem;
+      padding: 4px 8px;
+    }
+
+    .close-btn:hover {
+      color: var(--text-main);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .form-group textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 960px) {
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .detail-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">IT</div>
+        <div>
+          <h1>IT Helpdesk Support</h1>
+          <p>Manajemen Tiket Insiden, Akses & Perangkat Kerja</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn-secondary" onclick="exportTickets()">Export JSON</button>
+        <button class="btn-secondary" onclick="resetSampleData()">Reset Contoh</button>
+        <button class="btn-primary" onclick="openModal()">+ Buat Tiket Baru</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Ringkasan Statistik -->
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Tiket</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Open (Menunggu)</div>
+        <div class="stat-value" id="statOpen" style="color: var(--open);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value" id="statProgress" style="color: var(--progress);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Resolved</div>
+        <div class="stat-value" id="statResolved" style="color: var(--resolved);">0</div>
+      </div>
+    </section>
+
+    <!-- Filter & Pencarian -->
+    <section class="toolbar">
+      <input type="text" id="searchInput" placeholder="Cari ID tiket, judul masalah, pelapor, atau departemen..." oninput="renderTickets()" />
+      <select id="filterStatus" onchange="renderTickets()">
+        <option value="ALL">Semua Status</option>
+        <option value="Open">Open</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Resolved">Resolved</option>
+      </select>
+      <select id="filterPriority" onchange="renderTickets()">
+        <option value="ALL">Semua Prioritas</option>
+        <option value="Critical">Critical</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+      <select id="filterCategory" onchange="renderTickets()">
+        <option value="ALL">Semua Kategori</option>
+        <option value="Jaringan & Wi-Fi">Jaringan & Wi-Fi</option>
+        <option value="Akun & Akses">Akun & Akses</option>
+        <option value="Hardware / Laptop">Hardware / Laptop</option>
+        <option value="Software & Email">Software & Email</option>
+      </select>
+    </section>
+
+    <!-- Daftar Tiket & Panel Detail -->
+    <section class="workspace">
+      <div class="ticket-list" id="ticketList"></div>
+
+      <aside class="detail-panel" id="detailPanel">
+        <div class="detail-empty">Pilih salah satu tiket di sebelah kiri untuk melihat detail dan memperbarui status.</div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Modal Buat Tiket Baru -->
+  <div class="modal-backdrop" id="ticketModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Buat Tiket IT Support</h2>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+
+      <form onsubmit="createTicket(event)">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="ticketTitle">Ringkasan Masalah / Judul Tiket *</label>
+            <input type="text" id="ticketTitle" placeholder="Contoh: Tidak bisa akses VPN kantor dari rumah" required />
+          </div>
+
+          <div class="form-group">
+            <label for="ticketRequester">Nama Pelapor *</label>
+            <input type="text" id="ticketRequester" placeholder="Contoh: Rina Wijaya" required />
+          </div>
+
+          <div class="form-group">
+            <label for="ticketDept">Departemen / Divisi *</label>
+            <input type="text" id="ticketDept" placeholder="Contoh: Finance" required />
+          </div>
+
+          <div class="form-group">
+            <label for="ticketCategory">Kategori</label>
+            <select id="ticketCategory">
+              <option value="Jaringan & Wi-Fi">Jaringan & Wi-Fi</option>
+              <option value="Akun & Akses">Akun & Akses</option>
+              <option value="Hardware / Laptop">Hardware / Laptop</option>
+              <option value="Software & Email">Software & Email</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="ticketPriority">Prioritas</label>
+            <select id="ticketPriority">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label for="ticketDesc">Detail Kendala & Langkah yang Sudah Dicoba *</label>
+            <textarea id="ticketDesc" placeholder="Jelaskan pesan error, lokasi meja/ruangan, atau waktu mulai kendala..." required></textarea>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal()">Batal</button>
+          <button type="submit" class="btn-primary">Kirim Tiket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'it_helpdesk_tickets_v1';
+
+    const SAMPLE_TICKETS = [
+      {
+        id: 'TCK-1041',
+        title: 'Wi-Fi Lantai 3 sering terputus saat meeting online',
+        requester: 'Dimas Pratama',
+        dept: 'Operasional',
+        category: 'Jaringan & Wi-Fi',
+        priority: 'High',
+        status: 'In Progress',
+        assignee: 'Andi (Network Eng)',
+        createdAt: '17 Des 2026, 09:15',
+        description: 'Koneksi terputus setiap 10–15 menit di area ruang rapat B lantai 3. Sudah coba restart laptop tetapi tetap terjadi.',
+        notes: [
+          { author: 'Andi (Network Eng)', text: 'Sedang mengecek channel interference access point lantai 3.', time: '17 Des 2026, 09:30' }
+        ]
+      },
+      {
+        id: 'TCK-1042',
+        title: 'Reset MFA / Autentikasi akun email perusahaan',
+        requester: 'Sari Lestari',
+        dept: 'HR & People',
+        category: 'Akun & Akses',
+        priority: 'Critical',
+        status: 'Open',
+        assignee: 'Belum ditugaskan',
+        createdAt: '17 Des 2026, 11:05',
+        description: 'HP lama hilang sehingga kode autentikator tidak bisa diakses. Butuh reset MFA segera untuk memproses payroll.',
+        notes: []
+      },
+      {
+        id: 'TCK-1043',
+        title: 'Instalasi lisensi Microsoft Office & aplikasi akuntansi',
+        requester: 'Budi Santoso',
+        dept: 'Accounting',
+        category: 'Software & Email',
+        priority: 'Medium',
+        status: 'Resolved',
+        assignee: 'Sinta (Service Desk)',
+        createdAt: '16 Des 2026, 14:20',
+        description: 'Laptop baru untuk staf magang perlu diinstal paket aplikasi standar divisi accounting.',
+        notes: [
+          { author: 'Sinta (Service Desk)', text: 'Lisensi sudah diaktifkan dan diuji coba bersama staf terkait.', time: '16 Des 2026, 16:10' }
+        ]
+      }
+    ];
+
+    let tickets = loadTickets();
+    let selectedTicketId = tickets[0]?.id || null;
+
+    function loadTickets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_TICKETS));
+          return [...SAMPLE_TICKETS];
+        }
+        return JSON.parse(raw);
+      } catch {
+        return [...SAMPLE_TICKETS];
+      }
+    }
+
+    function saveTickets() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
+    }
+
+    function escapeHTML(str = '') {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'Open') return 'status-open';
+      if (status === 'In Progress') return 'status-in-progress';
+      return 'status-resolved';
+    }
+
+    function priorityBadgeClass(priority) {
+      return 'prio-' + priority.toLowerCase();
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = tickets.length;
+      document.getElementById('statOpen').textContent = tickets.filter(t => t.status === 'Open').length;
+      document.getElementById('statProgress').textContent = tickets.filter(t => t.status === 'In Progress').length;
+      document.getElementById('statResolved').textContent = tickets.filter(t => t.status === 'Resolved').length;
+    }
+
+    function getFilteredTickets() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const status = document.getElementById('filterStatus').value;
+      const priority = document.getElementById('filterPriority').value;
+      const category = document.getElementById('filterCategory').value;
+
+      return tickets.filter(t => {
+        const matchStatus = status === 'ALL' || t.status === status;
+        const matchPriority = priority === 'ALL' || t.priority === priority;
+        const matchCategory = category === 'ALL' || t.category === category;
+        const matchQuery =
+          !q ||
+          t.id.toLowerCase().includes(q) ||
+          t.title.toLowerCase().includes(q) ||
+          t.requester.toLowerCase().includes(q) ||
+          t.dept.toLowerCase().includes(q);
+        return matchStatus && matchPriority && matchCategory && matchQuery;
+      });
+    }
+
+    function renderTickets() {
+      updateStats();
+      const listEl = document.getElementById('ticketList');
+      const filtered = getFilteredTickets();
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="ticket-card" style="cursor:default; text-align:center; color:var(--text-muted);">Tidak ada tiket yang cocok dengan filter saat ini.</div>`;
+        renderDetail(null);
+        return;
+      }
+
+      if (!filtered.some(t => t.id === selectedTicketId)) {
+        selectedTicketId = filtered[0].id;
+      }
+
+      listEl.innerHTML = filtered
+        .map(t => `
+          <article class="ticket-card ${t.id === selectedTicketId ? 'active' : ''}" onclick="selectTicket('${t.id}')">
+            <div class="ticket-top">
+              <span class="ticket-id">${escapeHTML(t.id)}</span>
+              <div class="badges">
+                <span class="badge ${priorityBadgeClass(t.priority)}">${escapeHTML(t.priority)}</span>
+                <span class="badge ${statusBadgeClass(t.status)}">${escapeHTML(t.status)}</span>
+              </div>
+            </div>
+            <div class="ticket-title">${escapeHTML(t.title)}</div>
+            <div class="ticket-meta">
+              <span>Pelapor: <strong>${escapeHTML(t.requester)}</strong> (${escapeHTML(t.dept)})</span>
+              <span>${escapeHTML(t.category)}</span>
+              <span>${escapeHTML(t.createdAt)}</span>
+            </div>
+          </article>
+        `)
+        .join('');
+
+      const activeTicket = tickets.find(t => t.id === selectedTicketId) || null;
+      renderDetail(activeTicket);
+    }
+
+    function selectTicket(id) {
+      selectedTicketId = id;
+      renderTickets();
+    }
+
+    function renderDetail(ticket) {
+      const panel = document.getElementById('detailPanel');
+      if (!ticket) {
+        panel.innerHTML = `<div class="detail-empty">Pilih tiket untuk melihat detail penanganan.</div>`;
+        return;
+      }
+
+      const notesHtml =
+        ticket.notes.length === 0
+          ? `<div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">Belum ada catatan penanganan.</div>`
+          : ticket.notes
+              .map(n => `
+                <div class="note-item">
+                  <div><strong>${escapeHTML(n.author)}:</strong> ${escapeHTML(n.text)}</div>
+                  <div class="note-time">${escapeHTML(n.time)}</div>
+                </div>
+              `)
+              .join('');
+
+      panel.innerHTML = `
+        <div class="detail-header">
+          <div class="ticket-top">
+            <span class="ticket-id">${escapeHTML(ticket.id)}</span>
+            <span class="badge ${statusBadgeClass(ticket.status)}">${escapeHTML(ticket.status)}</span>
+          </div>
+          <h2 style="font-size:1.1rem; font-weight:800; margin-bottom:6px;">${escapeHTML(ticket.title)}</h2>
+          <div class="ticket-meta">
+            <span>Dari: <strong>${escapeHTML(ticket.requester)}</strong> • ${escapeHTML(ticket.dept)}</span>
+            <span>Dibuat: ${escapeHTML(ticket.createdAt)}</span>
+          </div>
+        </div>
+
+        <div class="detail-desc">${escapeHTML(ticket.description)}</div>
+
+        <div class="control-row">
+          <div>
+            <label for="detailStatus">Ubah Status</label>
+            <select id="detailStatus" onchange="updateTicketField('${ticket.id}', 'status', this.value)">
+              <option value="Open" ${ticket.status === 'Open' ? 'selected' : ''}>Open</option>
+              <option value="In Progress" ${ticket.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+              <option value="Resolved" ${ticket.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="detailAssignee">Teknisi / Penanggung Jawab</label>
+            <select id="detailAssignee" onchange="updateTicketField('${ticket.id}', 'assignee', this.value)">
+              <option value="Belum ditugaskan" ${ticket.assignee === 'Belum ditugaskan' ? 'selected' : ''}>Belum ditugaskan</option>
+              <option value="Andi (Network Eng)" ${ticket.assignee === 'Andi (Network Eng)' ? 'selected' : ''}>Andi (Network Eng)</option>
+              <option value="Sinta (Service Desk)" ${ticket.assignee === 'Sinta (Service Desk)' ? 'selected' : ''}>Sinta (Service Desk)</option>
+              <option value="Rizky (SysAdmin)" ${ticket.assignee === 'Rizky (SysAdmin)' ? 'selected' : ''}>Rizky (SysAdmin)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="notes-title">Catatan Penanganan & Log</div>
+        <div class="notes-list">${notesHtml}</div>
+
+        <form class="note-form" onsubmit="addNote(event, '${ticket.id}')">
+          <input type="text" id="noteInput" placeholder="Tambah catatan update teknisi..." required />
+          <button type="submit" class="btn-primary">Catat</button>
+        </form>
+
+        <div class="detail-footer">
+          <span style="font-size:0.78rem; color:var(--text-muted);">Prioritas: <strong>${escapeHTML(ticket.priority)}</strong></span>
+          <button type="button" class="btn-danger" onclick="deleteTicket('${ticket.id}')">Hapus Tiket</button>
+        </div>
+      `;
+    }
+
+    function updateTicketField(id, field, value) {
+      const idx = tickets.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      tickets[idx][field] = value;
+      saveTickets();
+      renderTickets();
+    }
+
+    function addNote(e, id) {
+      e.preventDefault();
+      const input = document.getElementById('noteInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const idx = tickets.findIndex(t => t.id === id);
+      if (idx === -1) return;
+
+      const now = new Date().toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      tickets[idx].notes.push({
+        author: tickets[idx].assignee === 'Belum ditugaskan' ? 'IT Support' : tickets[idx].assignee,
+        text,
+        time: now
+      });
+
+      if (tickets[idx].status === 'Open') {
+        tickets[idx].status = 'In Progress';
+      }
+
+      saveTickets();
+      renderTickets();
+    }
+
+    function deleteTicket(id) {
+      tickets = tickets.filter(t => t.id !== id);
+      saveTickets();
+      renderTickets();
+    }
+
+    function openModal() {
+      document.getElementById('ticketModal').classList.add('show');
+      document.getElementById('ticketTitle').focus();
+    }
+
+    function closeModal() {
+      document.getElementById('ticketModal').classList.remove('show');
+    }
+
+    function createTicket(e) {
+      e.preventDefault();
+      const title = document.getElementById('ticketTitle').value.trim();
+      const requester = document.getElementById('ticketRequester').value.trim();
+      const dept = document.getElementById('ticketDept').value.trim();
+      const category = document.getElementById('ticketCategory').value;
+      const priority = document.getElementById('ticketPriority').value;
+      const description = document.getElementById('ticketDesc').value.trim();
+
+      const randomNum = Math.floor(1044 + Math.random() * 8900);
+      const now = new Date().toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const newTicket = {
+        id: `TCK-${randomNum}`,
+        title,
+        requester,
+        dept,
+        category,
+        priority,
+        status: 'Open',
+        assignee: 'Belum ditugaskan',
+        createdAt: now,
+        description,
+        notes: []
+      };
+
+      tickets.unshift(newTicket);
+      selectedTicketId = newTicket.id;
+      saveTickets();
+      e.target.reset();
+      closeModal();
+      renderTickets();
+    }
+
+    function exportTickets() {
+      const blob = new Blob([JSON.stringify(tickets, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'it-helpdesk-tickets.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetSampleData() {
+      tickets = [...SAMPLE_TICKETS];
+      selectedTicketId = tickets[0].id;
+      saveTickets();
+      renderTickets();
+    }
+
+    renderTickets();
+  </script>
+</body>
+</html>
